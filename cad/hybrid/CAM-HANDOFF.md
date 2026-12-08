@@ -1,4 +1,4 @@
-# CAM handoff, aluminium half, rev A (2026-12-08)
+# CAM handoff, aluminium half, rev A (2026-12-08, updated the same evening)
 
 State of the Fusion CAM for the hybrid card's aluminium half, written for the next agent picking it up.
 Survey of the first card and the QR decision: `CAM.md` (same folder). Engraving geometry: `cam_engrave.py`.
@@ -43,7 +43,7 @@ sketches sit on them with heights "from contour", so the pocket depths follow `b
 - **Machining:** CAM OUTLINE, CAM BLANK (with the ear), CAM RECTO EDGE, CAM HOLES_305, CAM OP2 PIN HOLE, CAM EAR POINT,
   CAM RECESS, CAM SLOTS (spiral centrelines), CAM POCKET WALL, CAM SEAT STEP, CAM PINS, CAM PIN TOPS,
   CAM WALL + PINS (PL_SEAT), CAM SEAT STEP + PINS (PL_GLUE), CAM WINDOW (glue plane), CAM WCS OP1.
-- **Ripples:** CAM RIPPLE_AREA (old R37.5 boundary, **unused**), **CAM RIPPLE AREA 2** (the one in use).
+- **Ripples:** **CAM RIPPLE AREA 2** (the old R37.5 `CAM RIPPLE_AREA` was deleted).
 - **Engraving:**
   - VERSO TRACE_050 1–4 (split in four only so each creation script stays short)
   - VERSO TRACE_065
@@ -118,12 +118,18 @@ WCS Z 0 is the spoilboard top. The card arrives 1.85 thick; the recto is at 1.70
 | 11 / 12 | Pocket wall + dry seat, multi-depth / spring pass | T10 | 0.48 |
 | 13 | Seat step R0.5 corners, rest after Ø2 | T10 | 0.40 |
 | 14 | Pin lead-in chamfers 0.15 (CAM PIN TOPS, sketch selection, outside) | T43 | tip 1.43, both pins |
-| 15 | Chamfer recto edge 0.15 | T43 | 1.45 |
-| 16 | Spiral slots through the web, centrelines, 400/150 | T20 | 0.55 |
-| 17 | Face finish −0.15 | T45 | 1.70 |
-| 18 | Window through, LAST | T20 | −0.05 |
+| 15 | Engrave recto 0.060 band line (RECTO TRACE_060) | T43 | 1.640 |
+| 16 | Engrave recto 0.065 lettering (RECTO TRACE_065) | T43 | 1.635 |
+| 17 | Engrave recto 0.185 bold lettering (RECTO TRACE_185) | T43 | 1.515 |
+| 18 | Engrave recto 0.145 boss mark (RECTO TRACE_145) | T43 | 1.555 |
+| 19 | Chamfer recto edge 0.15 | T43 | 1.45 |
+| 20 | Spiral slots through the web, centrelines, 400/150 | T20 | 0.55 |
+| 21 | Face finish −0.15 | T45 | 1.70 |
+| 22 | Window through, LAST | T20 | −0.05 |
 
-The depths in both tables were checked in the posted G-code on 2026-12-08, before the last change to OP1 08.
+The depths in both tables were checked in the posted G-code on 2026-12-08 (OP1 08 again after its rebuild,
+OP2 15–18 when they were added). OP2 15–18 are copies of OP1 07 (trace, axialOffset 1.70 − depth); the old 15–18
+were renumbered 19–22.
 
 ### Pocket numbers in the model
 
@@ -141,7 +147,12 @@ The depths in both tables were checked in the posted G-code on 2026-12-08, befor
 
 ## Open issues, in order
 
-1. **The script that was interrupted. Check this first, read-only.**
+1. **DONE (2026-12-08 evening).** The interrupted script had finished: `VERSO FILLS` 615 curves, OP1 08 valid; the
+   document was only unsaved, now saved. Posted OP1 08 and ran `vcarve_check.py`: 147.0 of 154.5 mm² cut (was
+   41 of 158), no overcut. Still missed: slivers < 0.1 wide (5.6 mm² in ~570 pieces), the 0.61 centre dot of the QR
+   alignment pattern at (41.49, 27.67) (not cut at all) and the tip of a small fill at (7.2, 49.6). Told Gabriel;
+   a possible fix for the dot is a T43 spot at its centre, 0.30 deep. History below.
+   **The script that was interrupted.**
    - What it was doing:
      - deleting and rebuilding the curves of `VERSO FILLS` from the new `cam_engrave.py` output (615 segments);
      - regenerating OP1 08;
@@ -161,10 +172,10 @@ The depths in both tables were checked in the posted G-code on 2026-12-08, befor
      - Post OP1 only.
      - Compare the cut area with the fill area (`vcarve_check.py`: union of discs of radius = depth along the cutting moves below the face).
      - Or ask Gabriel to look at the toolpath on screen.
-2. **QR depth.** With the cap at −1.0, the QR finder centres (1.8 × 1.8) carve to 0.91 deep.
+2. **QR depth (asked Gabriel 2026-12-08, no answer yet).** With the cap at −1.0, the QR finder centres (1.8 × 1.8) carve to 0.91 deep.
    - Under them the recto is in the ripple field (≥ 1.58), so about 0.67 is left.
    - Tell Gabriel. Optionally cap at 0.6, which leaves a small flat in the finder centres; that is fine for a QR.
-3. **Fills over the pocket (decision of 2026-12-08, method changed).**
+3. **DONE: `CAM.md` describes the ring method. Fills over the pocket (decision of 2026-12-08, method changed).**
    - The first version put the whole merged QR into one capped engrave op. It left 14% of the QR uncut.
    - Now:
      - only the fills within the pocket + 0.3 mm are capped;
@@ -172,7 +183,8 @@ The depths in both tables were checked in the posted G-code on 2026-12-08, befor
      - the rings reach 0.3 past the split, so the full V-carve's shallow edge along the split is cleaned up too;
      - the area over the pocket is 5.1 mm².
    - `CAM.md` still describes the capped V-carve. Its decision paragraph needs this update.
-4. **Recto engraving ops: not created yet.** The sketches exist:
+4. **DONE: OP2 15–18 (see the table).** The boss is at the full 1.70 (ray on the model; the ripple starts at r 14.2),
+   so 18 is at 1.555. Original note:
    - `RECTO TRACE_060`: the band line at y 15.58.
    - `RECTO TRACE_065`: lettering at y 5–6.
    - `RECTO TRACE_185`: bold lettering at y 8.6–11.9.
@@ -180,7 +192,7 @@ The depths in both tables were checked in the posted G-code on 2026-12-08, befor
    - To build:
      - OP2 trace ops with T43, 300/300, axialOffset 1.70 − depth, placed before 15 (chamfer recto edge).
      - Check the boss top height before setting 145's offset: `build_alu.py` seems to leave the boss at 1.68 (−skim). If so, use 1.68 − 0.145.
-5. **Pin-to-wall clearance.**
+5. **Pin-to-wall clearance (asked Gabriel 2026-12-08, no answer yet).**
    - The 1.0 gap is cut with the Ø1 T10, an exact fit.
    - The pin contour notches the seat about 2 mm at each pin, down to glue level.
    - Not yet raised with Gabriel. Ask whether he has a Ø0.8 or Ø0.5 end mill.
@@ -188,7 +200,9 @@ The depths in both tables were checked in the posted G-code on 2026-12-08, befor
    - thickness at the joint edge;
    - the two hole diameters;
    - width between the rims.
-   - Procedure to write, as a small script or notes in the repo:
+   - **Written: `fusion_board_update.py`** (dry run by default; notes in `CAM.md`). Pins take **+**(pin_d − 2)/2
+     (positive leaves a bigger pin; the minus sign below was wrong). With the nominal Ø2.10 holes the
+     `hole_min − 0.06` rule gives Ø2.04 pins, not the Ø2.00 cut now. Original note:
      - set `board_t`, `hole_min` and `rims_w`;
      - set stock to leave on OP2 09/10 (pins: −(pin_d − 2)/2) and 11/12 (wall: −wall_off);
      - if the STEP is rebuilt (`build_alu.py --board-t`), re-import it and re-point the setup models.
@@ -196,10 +210,10 @@ The depths in both tables were checked in the posted G-code on 2026-12-08, befor
 7. **Fit gauge CAM** (`hybrid_card_revA_fit_gauge.step`, the pocket alone at x ≥ 37). Proposed, not built:
    - one setup on scrap;
    - reuse OP2 04–14 and 18 with the same sketches.
-8. **NC programs.**
+8. **DONE: both NC programs now write to `C:/Users/gabri/Desktop`; they post whole setups, so OP2 15–18 are in.**
    - They exist and are set to the Grbl post from the local library. Their output folder is the session scratchpad.
    - Gabriel posts himself and said not to bother. If you keep them, set the folder to `C:/Users/gabri/Desktop` as for Card v4.
-9. **Housekeeping.**
+9. **Housekeeping: DONE (sketch deleted, all ops still valid; `CAM.md` updated; memory note updated).**
    - Delete the unused `CAM RIPPLE_AREA` sketch.
    - Finish `CAM.md`'s "This card" section from this file.
    - Update the memory note.
