@@ -72,3 +72,16 @@ itself reports them valid, so the fault is in what they cut, not in the toolpath
 **Correction (Gabriel):** the spring recess should have been cut with a 4 mm end mill, not T20. Here it is.
 
 ## This card
+
+### Verso engraving over the ledge
+
+Measured on the B2 mock-up (`engrave.py` geometry, 90° V, depth = half width):
+
+- Lines over the ledge are at most 0.14 wide: 0.07 deep, which leaves at least 0.33 under the glue land. No change.
+- The QR's right-hand edge sits on the joint. 5.2 mm² of its fills lie over the ledge (x 53.9 to 55.0,
+  y 23.8 to 41.2), 3.8 mm² of them over the dry seat band. A full V-carve there reaches 0.36 deep, which would leave a
+  0.04 foil under the glue land that the pocket floor cut would tear into burrs on the seat.
+- **Decision (Gabriel, 2026-12-08): cap the V-carve at 0.15 over the ledge only** (at least 0.25 left). The QR fills
+  are split along the ledge boundary (R36 about the flexure centre, x ≥ joint) into two sketches: `VERSO FILLS` (full
+  V-carve, as Card v4) and `VERSO FILLS LEDGE` (same V-carve, bottom limited to 0.15). The modules there come out as
+  narrower V-grooves; scan the card after OP1.
