@@ -186,7 +186,7 @@ def verso():
     a.append(P(f"M{W},93 v14 l-11,-7 z", 1, fill=ENG) + P(f"M{W-11},100 h-13") + f'<rect x="{W-46}" y="89" width="22" height="22" fill="none" stroke="{ENG}" stroke-width="1.4"/>' + T(W - 35, 106, "C", 1.1, ENG, "middle"))
     # QR, centred between the joint and the flexure
     q, n = qr(URL, 306, 128, 174, "alu"); a.append(q)
-    a.append(T(302, 333, "SCAN · CAD · TOOLPATHS · VIDEO", 0.7, ENG, "start", 0.14))
+    a.append(T(306 + 174 / 2, 333, "SCAN - PORTFOLIO", 0.7, ENG, "middle", 0.14))      # centred under the QR
     # Ø26 note
     a.append(P(f"M{sx-65},{sy+113} L{sx-72},{sy+140} H{sx-168}", 1.2)); a.append(arrow(sx - 65, sy + 113, -104))
     a.append(T(sx - 74, sy + 135, "Ø26 ±0.05", 1.1, ENG, "end"))

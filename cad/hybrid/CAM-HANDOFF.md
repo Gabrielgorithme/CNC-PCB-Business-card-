@@ -1,262 +1,396 @@
-# CAM handoff, aluminium half, rev A (2026-12-08, updated the same evening)
+# CAM handoff, aluminium half, rev A (2026-12-09)
 
 State of the Fusion CAM for the hybrid card's aluminium half, written for the next agent picking it up.
-Survey of the first card and the QR decision: `CAM.md` (same folder). Engraving geometry: `cam_engrave.py`.
+Repo copy `cad/hybrid/CAM-HANDOFF.md` on `claude/cam-revA` synced 2026-12-10; edit both.
+Other references:
+- Survey of the first card and the QR decision: `cad/hybrid/CAM.md`.
+- Engraving geometry: `cad/hybrid/cam_engrave.py`.
 
-## Rules (from Gabriel's brief, still in force)
+## TODO 2026-12-10: new QR caption, not yet in Fusion
 
-- **Every turn that touches Fusion starts with `fusion_mcp_read` queryType `activeCommand`** (the lightest call).
-  If it fails or hangs, tell Gabriel at once; no silent retries.
-- **Keep scripts small and save after every script that changes something** (`doc.save('message')` inside the script).
-  Fusion crashed once mid-script; a failing script rolls back entirely.
-- **Don't do resource-intensive work unless it is needed** (Gabriel, 2026-12-08): no toolpath simulations,
-  no regenerating or re-posting just to look. Don't bother with NC programs unless you need them to check something.
-- Read-only: Fusion doc `Card v4`, repo `Gabrielgorithme/CNC-Business-card-`, OneDrive `Business Card\cad`.
-  Don't touch `Hybrid card revA - assembly` either. Never change the URL `https://gabrielgorithme.github.io/CNC-Business-card-/`.
-- Repo `Gabrielgorithme/CNC-PCB-Business-card-`, working branch `claude/cam-revA`: commit and push after each
-  completed change; never push to main or force-push. No client brand names, no phone number in the repo.
-- Gabriel is often on his phone: short messages. He's an experienced hobby machinist; talk to him as one.
+- Gabriel changed the verso caption under the QR from "SCAN · CAD · TOOLPATHS · VIDEO" to "SCAN - PORTFOLIO", centred under the QR (`design/hybrid/concept_b2.py` line 189, committed).
+- `cam_engrave.py` re-run: only `VERSO TRACE_050` changes. 32 old polylines (253 segments) out, 18 new (175 segments) in, all in y 20.68-21.38.
+- Fusion was not running, so the CAM document still has the old caption. To apply:
+  1. Run `fusion_caption_update.py` (next to this file; also `cad/hybrid/` in the repo) as a read-only script with `DRY = True`. It must report 253 old segments and print how OP1 06 selects its sketches.
+  2. Set `DRY = False` and run it as a normal script. It deletes those segments, draws the new ones in the same sketch and saves.
+  3. If OP1 06 uses a ChainSelection, re-pick. Then regenerate OP1 06 only and save again once it has finished.
+- The mock-up renders `design/hybrid/out/B2_*.jpg` still show the old caption (no rsvg-convert on the PC).
 
-## Where things are
+## STATUS 2026-12-09 17:30: section 1 done in Fusion (saved)
+
+- 0.3 / 1a: OP2 already had `previoussetup` + continue machining (Gabriel had saved it). Nothing changed.
+- 1b: the R2.2 relief arcs were already in all four sketches. OP2 04/11/12 wall chains were stale ("missing selections"); re-picked as a 10-curve chain from the bottom line, isReverted False. Posted 11: tool centre on R1.7 round both pins (edge at R2.2, 0.2 from the pin), Z 1.45/1.20/0.95/0.70/0.48. Posted 13: relief at R1.7 centre, Z 0.40.
+- 1c: a 0.01 line gave "No contours". Now `VERSO QR DOT` holds a 0.03 line at (41.4875, 27.6675), chain selection, axialOffset -0.29: cone 0.58 + 0.03 = 0.61 in the 0.613 square. Op "Engrave QR dot 0.29 - T43" after OP1 08. Posted: X 46.298-46.327, Y 0.678, Z -0.44 (0.29 below the -0.15 face).
+- 1e: every op valid, document saved after generation. OP2 07 warns that the Ø2 can't enter the reliefs: expected, T10 does them.
+- Open: OP2 13 has useStockToLeave false and rolls the Ø1 round both pin islands at nominal size at Z 0.40, so it will shave any pin stock that 09/10 leave once the board is measured.
+- Not done: repo copy / commit / push (no shell on the PC this session).
+
+## 0. Start here
+
+1. **Fusion was not running when this was written (2026-12-09).**
+   - A PreToolUse hook (`~/.claude/hooks/fusion-precheck.ps1`) now blocks every `mcp__Autodesk_Fusion__*` call in about 1.5 s if Fusion360.exe is missing or not responding.
+   - If you see "BLOCKED by fusion-precheck hook", tell Gabriel and make no more Fusion calls that turn.
+   - The hook does not catch a dead MCP add-in inside a live Fusion. Gabriel has a tested timeout figure for that; ask him for it if it isn't in memory yet.
+2. Run `fusion_mcp_read` queryType `activeCommand` first anyway. Open `Hybrid card revA - CAM` only if Gabriel has not.
+3. **Gabriel's "continue rest machining" may be lost.**
+   - He set OP2's stock to *from previous setup* with continue machining ticked (`job_stockMode 'previoussetup'`, `job_continueMachining true`).
+   - The document was modified and NOT saved when Fusion went away.
+   - Read those two parameters. If they are not set, set them (it's what he asked for), then save.
+   - Tell him either way. If it was still there, say he had already done it.
+4. Then do the work in section 1, in that order. Save after every changing script.
+
+## 1. Gabriel's open request (2026-12-09), not started
+
+His words: *"On the second setup you didn't tick "continue rest machining" so the stock transmits. Pin to wall gap:
+I don't have one, Let's cheat and cut a little concentric arc to make room for a 1mm end mill. QR code: if it makes
+it work better do it. Depth: cap if needed"*
+
+### 1a. Continue rest machining: see 0.3
+
+### 1b. Pin relief arcs ("pin to wall gap: I don't have one")
+
+He has no end mill smaller than Ø1. Today the gap between each pin and the R36 wall is exactly 1.0, cut by the Ø1 T10: no clearance.
+
+**The fix:** notch the wall with an arc concentric with each pin, so the Ø1 tool has room around the pin.
+
+| Item | Value |
+|---|---|
+| Spring centre | (19, 32.48) |
+| Wall | R36 |
+| Seat step | R36.5 |
+| Pins | on R38 |
+| Pin A, round Ø2, centre | (53.7147, 47.936) |
+| Pin B, blade (Ø2 circle with flats 0.70 apart, flats along X), centre | (54.233, 18.2449) |
+| Relief, proposed | R2.2 about each pin centre: gap 1.2 = Ø1 tool + 0.1 a side |
+| How far it goes into the wall | 0.2 deep, about ±2.2 along it |
+
+Checked: blade B's nearest point to the wall is at a flat/arc corner, a little more than 1.0 away. The same R2.2 relief works for it.
+
+**Steps:**
+1. Add the relief arc (R2.2 about each pin centre) to these sketches. Trim the R36 wall arc between the two intersections, so the loop stays closed:
+   - CAM POCKET WALL (PL_SEAT, z 0.48)
+   - CAM WALL + PINS (PL_SEAT)
+2. Add the same arc to the seat step sketches at glue level, against R36.5:
+   - CAM SEAT STEP (PL_GLUE, z 0.40)
+   - CAM SEAT STEP + PINS (PL_GLUE)
+
+   The pin contour (OP2 09/10) already cuts a ring out to R2.0 round each pin at glue level, which notches the seat. Making it a drawn R2.2 relief keeps the glue land and the pin contour consistent.
+
+   The pin-to-seat-step gap is 0.5, so the Ø1 tool can never pass there without the relief.
+3. Re-apply the selections that use these sketches (see section 6, selection map):
+   - **Chain selections, re-pick:**
+     - OP2 04, a 12-curve chain;
+     - OP2 11/12, a 12-curve chain on the wall.
+     - The wall chain now has more curves.
+     - Pick the inside/outside side by feed length (section 7).
+   - **Sketch selections:**
+     - OP2 05, 07 (WALL + PINS);
+     - OP2 06, 08, 13 (SEAT STEP + PINS).
+     - These pick up the new loops automatically, once the sketch profiles are valid.
+4. Regenerate OP2 04–13. Post 11 and 13 singly and check that the tool edge reaches R2.2 round the pins without cutting a pin.
+
+Sketch geometry, model mm:
+
+| Sketch | Element | Geometry |
+|---|---|---|
+| CAM POCKET WALL | Lines | (42.835,3.18)–(86,3.18) |
+| | | (86,3.18)–(86,50.8) |
+| | | (86,50.8)–(51.696,50.8) |
+| | Corner arc r1 | Centre (51.6958,49.8), from (51.696,50.8) to (50.812,49.332) |
+| | Wall arc R36 | Centre (19,32.48), from (42.191,4.945) to (50.812,49.332) |
+| | Corner arc r1 | Centre (42.8351,4.18), from (42.191,4.945) to (42.835,3.18) |
+| CAM SEAT STEP | Whole outline | Same shape, with R36.5, end arcs r0.5, lines at y 3.68 and 50.3 |
+| CAM PINS (PL_GLUE) | Pin A | Circle r1 |
+| | Pin B | Lines (55.176,17.911)–(53.302,17.879) and (53.290,18.579)–(55.163,18.611), plus arcs r1 / r1.0001 |
+| CAM PIN TOPS (PL_PIN, z 1.63) | | Same pin curves |
+
+### 1c. QR alignment dot ("if it makes it work better do it"): yes, do it
+
+The 0.613 square centre dot of the QR alignment pattern is not cut at all by OP1 08: the V-carve can't enter a region that small.
+
+The dot is loop 50 of `VERSO FILLS` in `work/cam_engrave.json`:
+- centre (41.4875, 27.6675);
+- bounds 41.181–41.794 in X and 27.361–27.974 in Y;
+- the ring round it is loop 32.
+
+**The fix:** a T43 (90°) spot at the centre, 0.30 deep, giving a Ø0.60 cone in the 0.613 square.
+1. Create a sketch `VERSO QR DOT` at model Z 0, like the other engraving sketches. Put a 0.01 line at the dot centre in it.
+2. Copy OP1 06 (a trace) with `CAMTemplate.createFromOperations`. Point it at the new sketch and set axialOffset to −0.30.
+3. Name it "Engrave QR dot 0.30". Place it after OP1 08 with `moveBefore(OP1 09)`.
+4. Generate it, post it alone, and check that the min Z is 0.30 below the final face at G-code X = 87.8 − 41.4875 = 46.3125, Y = 27.6675 − 26.99 = 0.6775.
+
+### 1d. QR depth ("cap if needed"): no cap needed
+
+Tell Gabriel this.
+- The finder centres (1.8 × 1.8) carve to 0.91.
+- Under them the recto is in the ripple field (≥ 1.58), so about 0.67 is left.
+- The finder centres are about 2 mm from the pocket wall.
+- Over the pocket, the fills are already cleared flat at 0.15 (OP1 09).
+
+### 1e. Regenerate, check, save
+
+- **Invalid at the last read:** OP1 08, 09; OP2 02, 07, 08, 13.
+  - OP1 08/09 went invalid when `CAM RIPPLE_AREA` was deleted; my check right after the delete missed it.
+  - The OP2 ones follow from the stock change.
+- **Also affected by 1b/1c:** OP2 04–13 and the new OP1 dot op.
+- Regenerate only those. Check with single-op posts:
+  - the dot op;
+  - OP2 11 and 13.
+  - OP1 08 only if its toolpath changed shape.
+- No simulations. Save when generation has finished, then update this file, `CAM.md` and memory. Commit and push to `claude/cam-revA`.
+
+## 2. Rules (Gabriel's, still in force)
+
+- **Every turn that touches Fusion:**
+  - starts with `fusion_mcp_read` queryType `activeCommand`;
+  - the pre-check hook also runs on every call.
+  - If either fails or hangs, tell Gabriel at once. No retries.
+- **Keep scripts small. Save after every script that changes something** (`doc.save('message')` inside the script).
+- **Nothing resource-intensive unless needed:**
+  - no toolpath simulations;
+  - no regenerating or re-posting just to look.
+  - Post single ops only to check depths.
+- **Read the document before changing it.** He edits it between turns. If he already set something, say so.
+- **Read-only, never change:**
+  - Fusion doc `Card v4`;
+  - repo `Gabrielgorithme/CNC-Business-card-`;
+  - OneDrive `Business Card\cad`;
+  - `Hybrid card revA - assembly`.
+  - Never change the URL `https://gabrielgorithme.github.io/CNC-Business-card-/`.
+- **Repo `Gabrielgorithme/CNC-PCB-Business-card-`, branch `claude/cam-revA`:**
+  - commit and push after each completed change;
+  - never push to main or force-push;
+  - no client brand names and no phone number in the repo.
+- Short messages. He's an experienced hobby machinist, often on his phone.
+
+## 3. Where things are
 
 | What | Where |
 |---|---|
-| Fusion CAM document | `Hybrid card revA - CAM`, project "Business card" (Fusion 2707.1.23) |
-| Repo branch | `claude/cam-revA` (pushed up to 04cff56 before this handoff) |
-| Engraving extractor | `cad/hybrid/cam_engrave.py out.json` (needs shapely, svgelements, numpy) |
-| CAM sketch geometry | `cad/hybrid/cam_sketches.py out.json` (exact lines/arcs/circles of the CAM ... sketches) |
-| Posted G-code (check only) | session scratchpad `work/nc/` (temporary). Checkers: `nc_check.py` (per-op Z/feeds/extents), `vcarve_check.py` (V-carve coverage) |
+| Fusion CAM document | `Hybrid card revA - CAM`, project "Business card" |
+| Repo clone (branch claude/cam-revA, at eaad94d, pushed) | `C:\Users\gabri\AppData\Local\Temp\claude\s\825305622721\scratchpad\repo` (old session scratchpad, may be cleaned up; the OneDrive clone `Business Card\CNC-PCB-Business-card-` is on main, don't use it) |
+| Python with shapely | `...\825305622721\scratchpad\venv\Scripts\python.exe` (system Python has no shapely) |
+| Engraving data | `...\825305622721\scratchpad\work\cam_engrave.json` (sketch name → list of loops) |
+| CAM sketch geometry | `cad/hybrid/cam_sketches.py out.json` |
+| Board-measurement script | `cad/hybrid/fusion_board_update.py`. It sets `DRY_RUN = True`. Run it via the MCP: `ns = runpy.run_path(path); ns['run']('')` |
+| Posted check files | `C:\Users\gabri\AppData\Local\Temp\claude\s\343944034944\scratchpad\nc\` (op1_08, op2_15–18) |
+| Checkers | `nc_check.py` (per-op Z / feeds / extents), `vcarve_check.py` (V-carve coverage) |
+| NC programs | Both write to `C:/Users/gabri/Desktop` and post whole setups. Gabriel posts himself. |
 
-## Fusion document
+## 4. Fusion document
 
-**Model.** The rev A aluminium STEP (`hybrid_card_revA_alu.step`), card frame: X along the long edge, Y up as seen
-from the recto, origin bottom left, Z 0 = verso, Z 1.70 = recto.
+**Model.** The rev A aluminium STEP (`hybrid_card_revA_alu.step`), in the card frame:
+- X along the long edge, Y up as seen from the recto, origin bottom left;
+- Z 0 = verso, Z 1.70 = recto.
 
-**User parameters.** `board_t` 1.20, `hole_min` 2.10, `rims_w` 47.42, `card_t` 1.70, `skim` 0.02,
-`glue_gap` 0.08, `pin_top_below` 0.05, `z_top` (1.68), `z_seat` = z_top − board_t (0.48), `z_glue` (0.40),
-`z_pin` (1.63), `pin_d` 2.00, `wall_off` = (rims_w − 47.42)/2, `stock_skin` 0.15.
-The planes `PL_SEAT`, `PL_GLUE`, `PL_PIN`, `PL_TOP` and `PL_STOCK_VERSO` are offset by those expressions, and the pocket
-sketches sit on them with heights "from contour", so the pocket depths follow `board_t`
-(checked: 1.17 → seat 0.51, 1.27 → 0.41). `pin_d` and `wall_off` aren't wired in yet (see To do).
+**User parameters:**
+
+| Parameter | Value |
+|---|---|
+| `board_t` | 1.20 |
+| `hole_min` | 2.10 |
+| `rims_w` | 47.42 |
+| `card_t` | 1.70 |
+| `skim` | 0.02 |
+| `glue_gap` | 0.08 |
+| `pin_top_below` | 0.05 |
+| `z_top` | 1.68 |
+| `z_seat` | = z_top − board_t (0.48) |
+| `z_glue` | 0.40 |
+| `z_pin` | 1.63 |
+| `pin_d` | 2.00 |
+| `wall_off` | = (rims_w − 47.42)/2 |
+| `stock_skin` | 0.15 |
+
+- The planes `PL_SEAT`, `PL_GLUE`, `PL_PIN`, `PL_TOP` and `PL_STOCK_VERSO` follow those expressions.
+- The pocket sketches sit on them with heights "from contour", so the depths follow `board_t`.
+- `pin_d` and `wall_off` aren't wired in yet; `fusion_board_update.py` handles them as stock to leave.
 
 **Sketches** (all hidden):
-- **Machining:** CAM OUTLINE, CAM BLANK (with the ear), CAM RECTO EDGE, CAM HOLES_305, CAM OP2 PIN HOLE, CAM EAR POINT,
-  CAM RECESS, CAM SLOTS (spiral centrelines), CAM POCKET WALL, CAM SEAT STEP, CAM PINS, CAM PIN TOPS,
-  CAM WALL + PINS (PL_SEAT), CAM SEAT STEP + PINS (PL_GLUE), CAM WINDOW (glue plane), CAM WCS OP1.
-- **Ripples:** **CAM RIPPLE AREA 2** (the old R37.5 `CAM RIPPLE_AREA` was deleted).
+- **Machining:**
+  - CAM OUTLINE
+  - CAM BLANK (with the ear)
+  - CAM RECTO EDGE
+  - CAM HOLES_305
+  - CAM OP2 PIN HOLE
+  - CAM EAR POINT
+  - CAM RECESS
+  - CAM SLOTS
+  - CAM POCKET WALL
+  - CAM SEAT STEP
+  - CAM PINS
+  - CAM PIN TOPS
+  - CAM WALL + PINS (PL_SEAT)
+  - CAM SEAT STEP + PINS (PL_GLUE)
+  - CAM WINDOW
+  - CAM WCS OP1
+- **Ripples:** CAM RIPPLE AREA 2. The old `CAM RIPPLE_AREA` was deleted.
 - **Engraving:**
-  - VERSO TRACE_050 1–4 (split in four only so each creation script stays short)
+  - VERSO TRACE_050 1–4
   - VERSO TRACE_065
-  - VERSO FILLS
+  - VERSO FILLS (615 curves)
   - VERSO FILLS LEDGE
   - VERSO SCALLOP 030 / 015 / 005
   - RECTO TRACE_060 / 065 / 145 / 185
+  - Still to add: VERSO QR DOT (1c).
 
-**Tools** (copied from the Fusion sample library and edited; creating them from JSON crashed Fusion):
+**Tools:**
 - T20 Ø2 flat
 - T40 Ø4 flat
-- T10 Ø1 flat
+- T10 Ø1 flat (the smallest Gabriel has)
 - T45 Ø4 bull nose R0.5
 - T43 Ø4 90° chamfer
 - T31 Ø3 ball
 
-### Locating (one card, the same ear as Card v4, so the existing spoilboard holes are reused)
+The tools were copied from the sample library. Creating them from JSON crashed Fusion.
 
-- **Ear.** An R3.3 lobe at (87.8, 26.99), with a Ø3.05 hole. The card hole is Ø3.05 at (5, 48.98).
-- **WCS.** Both setups use the ear hole as origin.
-- **OP1, verso up, on the full 2.0 blank.**
+### Locating (one card, the same ear as Card v4)
+
+- **Ear:** an R3.3 lobe at (87.8, 26.99) with a Ø3.05 hole. The card hole is Ø3.05 at (5, 48.98). Both setups use the ear hole as origin.
+- **OP1, verso up, on the full 2.0 blank:**
   - Axes: X = −X, Y = +Y, Z = −Z; origin at the blank top.
-  - Holes go through into the spoilboard. The card hole lands on Card v4's H2 = E + (82.8, +21.99).
-- **OP2, recto up, on two Ø3 pins (ear + card hole).**
+  - Holes go through into the spoilboard.
+  - The card hole lands on Card v4's H2 = E + (82.8, +21.99).
+- **OP2, recto up, on two Ø3 pins (ear + card hole):**
   - Axes: X = −X, Y = −Y, Z up; origin at the spoilboard top.
   - The card hole lands on H1 = E + (82.8, −21.99).
-  - No prep setup is needed.
-- **Converting G-code to model coordinates when checking:**
+- **G-code to model coordinates:**
   - OP1: x = 87.8 − X, y = Y + 26.99.
   - OP2: x = 87.8 − X, y = 26.99 − Y.
-- **The pins must stay below the recto** (the face passes run over the hole).
-- The ear joins the card only through the window region. The last op (OP2 18, the window) frees the slug and the
-  ear together.
+- The pins must stay below the recto.
+- The last op (OP2 22, the window) frees the slug and the ear together.
 
-### OP1 - Verso, full 2.0 blank (program 1)
+### OP1 - Verso, full 2.0 blank
 
-All depths are from the blank top: the final verso face is at −0.15.
+All depths are from the blank top; the final verso face is at −0.15.
 
 | # | Op | Tool | Notes |
 |---|---|---|---|
 | 01 | Face rough −0.12 | T45 | 1500/300 |
-| 02 | Spring recess verso to −0.80 | T40 | ring R4.8–R13, 0.65 below the verso |
-| 03 | Holes Ø3.05 card + ear, through | T20 | to −2.30 (spoilboard) |
+| 02 | Spring recess verso to −0.80 | T40 | Ring R4.8–R13 |
+| 03 | Holes Ø3.05 card + ear, through | T20 | To −2.30 |
 | 04 | Part off card + ear, rough +0.1 | T20 | 22k 900/200, to −2.05 |
-| 05 | Part off, finish wall | T20 | one pass −2.05 |
-| 06 | Engrave 0.050 | T43 | trace, axialOffset −0.05, 300/300 |
-| 07 | Engrave 0.065 | T43 | trace, −0.065 |
-| 08 | V-carve fills (QR, arrows) | T43 | engrave, bottom −1.0 from contour, 0.35 steps. **See open issue 1** |
-| 09 | Fills over the pocket, flat 0.15 (V rings) | T43 | trace on the offset rings, −0.15 |
+| 05 | Part off, finish wall | T20 | One pass −2.05 |
+| 06 | Engrave 0.050 | T43 | Trace, axialOffset −0.05, 300/300 |
+| 07 | Engrave 0.065 | T43 | Trace, −0.065 |
+| 08 | V-carve fills (QR, arrows) | T43 | Engrave, bottom −1.0 from contour, 0.35 steps. 147.0 of 154.5 mm² cut. **Invalid, regenerate** |
+| (new) | Engrave QR dot 0.30 | T43 | **To add, see 1c** |
+| 09 | Fills over the pocket, flat 0.15 (V rings) | T43 | Trace on offset rings, −0.15. **Invalid, regenerate** |
 | 10 | Chamfer verso edge 0.15 | T43 | chamferWidth 0.15, tip offset 0.1, 1200/400 |
-| 11 | Scallop comparator −0.04 | T31 | trace 2000/600, pitches 0.30 / 0.15 / 0.05 |
+| 11 | Scallop comparator −0.04 | T31 | Trace 2000/600 |
 | 12 | Face finish −0.15 | T45 | 1500/300 |
 
-The engraving sketches sit at Z 0 (the final verso face). Traces measured from there come out right once 12 has faced
-the last 0.03 off. This is the same order as Card v4.
+The engraving sketches sit at Z 0, the final verso face, so the traces come out right once 12 has faced the last 0.03 off.
 
-### OP2 - Recto, on pins E + card hole (program 2)
+### OP2 - Recto, on pins (stock: from OP1, continue machining, see 0.3)
 
 WCS Z 0 is the spoilboard top. The card arrives 1.85 thick; the recto is at 1.70.
 
 | # | Op | Tool | Checked Z |
 |---|---|---|---|
 | 01 | Face rough −0.12 | T45 | 1.73 |
-| 02 | Ripples (parallel, stepover 0.10, tol 0.005) | T31 | ≥ 1.58 on the card, 9.8 min. Boundary CAM RIPPLE AREA 2, stayDownDistance 1 mm |
+| 02 | Ripples (parallel, stepover 0.10, boundary CAM RIPPLE AREA 2, stayDown 1 mm) | T31 | ≥ 1.58. **Invalid** |
 | 03 | Spring recess recto −0.80 | T40 | 1.05 (web 0.40) |
-| 04 | Pocket rough to the pin-top level | T40 | 1.63 |
-| 05 | Pocket rough to the seat +0.03 (WALL + PINS, StartInside) | T40 | 0.51 |
+| 04 | Pocket rough to the pin-top level | T40 | 1.63. Chain, re-pick after 1b |
+| 05 | Pocket rough to seat +0.03 (WALL + PINS, StartInside) | T40 | 0.51 |
 | 06 | Glue land rough (SEAT STEP + PINS) | T40 | 0.40 |
-| 07 | Pocket rest to the seat, walls +0.05 | T20 | 0.51 |
-| 08 | Glue land rest + seat step wall to size | T20 | 0.40 |
+| 07 | Pocket rest to seat, walls +0.05 | T20 | 0.51. **Invalid** |
+| 08 | Glue land rest + seat step wall to size | T20 | 0.40. **Invalid** |
 | 09 / 10 | Pins A + B, multi-depth / spring pass | T10 | 0.40 |
-| 11 / 12 | Pocket wall + dry seat, multi-depth / spring pass | T10 | 0.48 |
-| 13 | Seat step R0.5 corners, rest after Ø2 | T10 | 0.40 |
-| 14 | Pin lead-in chamfers 0.15 (CAM PIN TOPS, sketch selection, outside) | T43 | tip 1.43, both pins |
-| 15 | Engrave recto 0.060 band line (RECTO TRACE_060) | T43 | 1.640 |
-| 16 | Engrave recto 0.065 lettering (RECTO TRACE_065) | T43 | 1.635 |
-| 17 | Engrave recto 0.185 bold lettering (RECTO TRACE_185) | T43 | 1.515 |
-| 18 | Engrave recto 0.145 boss mark (RECTO TRACE_145) | T43 | 1.555 |
+| 11 / 12 | Pocket wall + dry seat, multi-depth / spring pass | T10 | 0.48. Chain, re-pick after 1b |
+| 13 | Seat step R0.5 corners, rest after Ø2 | T10 | 0.40. **Invalid** |
+| 14 | Pin lead-in chamfers 0.15 (CAM PIN TOPS) | T43 | Tip 1.43 |
+| 15 | Engrave recto 0.060 band line | T43 | 1.640 |
+| 16 | Engrave recto 0.065 lettering | T43 | 1.635 |
+| 17 | Engrave recto 0.185 bold lettering | T43 | 1.515 |
+| 18 | Engrave recto 0.145 boss mark | T43 | 1.555 |
 | 19 | Chamfer recto edge 0.15 | T43 | 1.45 |
-| 20 | Spiral slots through the web, centrelines, 400/150 | T20 | 0.55 |
+| 20 | Spiral slots through the web, 400/150 | T20 | 0.55 |
 | 21 | Face finish −0.15 | T45 | 1.70 |
 | 22 | Window through, LAST | T20 | −0.05 |
 
-The depths in both tables were checked in the posted G-code on 2026-12-08 (OP1 08 again after its rebuild,
-OP2 15–18 when they were added). OP2 15–18 are copies of OP1 07 (trace, axialOffset 1.70 − depth); the old 15–18
-were renumbered 19–22.
+OP2 trace ops use axialOffset 1.70 − depth.
 
-### Pocket numbers in the model
+## 5. Waiting on Gabriel / later
 
-| Item | Value |
-|---|---|
-| Wall | R36 about the spring centre (19, 32.48) |
-| Seat step | R36.5 |
-| Pins | on R38 |
-| A, round Ø2 | (53.7147, 47.936) |
-| B, blade 2.00 × 0.70 | (54.233, 18.2449) |
-| Pin to wall | 1.0 |
-| Pin to seat step | 0.5 |
-| Levels | top 1.68, seat 0.48, glue 0.40, pin tops 1.63 |
-| Window | R40, with the rim ledge 1.5 |
-
-## Open issues, in order
-
-1. **DONE (2026-12-08 evening).** The interrupted script had finished: `VERSO FILLS` 615 curves, OP1 08 valid; the
-   document was only unsaved, now saved. Posted OP1 08 and ran `vcarve_check.py`: 147.0 of 154.5 mm² cut (was
-   41 of 158), no overcut. Still missed: slivers < 0.1 wide (5.6 mm² in ~570 pieces), the 0.61 centre dot of the QR
-   alignment pattern at (41.49, 27.67) (not cut at all) and the tip of a small fill at (7.2, 49.6). Told Gabriel;
-   a possible fix for the dot is a T43 spot at its centre, 0.30 deep. History below.
-   **The script that was interrupted.**
-   - What it was doing:
-     - deleting and rebuilding the curves of `VERSO FILLS` from the new `cam_engrave.py` output (615 segments);
-     - regenerating OP1 08;
-     - saving;
-     - re-posting.
-   - Gabriel stopped it mid-run, so it may have run in part. Check:
-     - `VERSO FILLS` curve count: 615 means new, 1218 means old, anything else means partial;
-     - OP1 08's toolpath state;
-     - whether the document is modified.
-   - If the sketch is partial, rebuild it from `cam_engrave.py` output, regenerate 08 and save.
-   - Why the rebuild:
-     - With the old sketch, Fusion's engrave carved the *light* holes inside the QR instead of the dark modules (117 of 158 mm² missed).
-     - Cause: QR modules meet at corners. The loops touched at single points, and Fusion chains within 0.01 mm.
-     - `cam_engrave.py` now shrinks the full-depth fills by 0.006; the loops are now ≥ 0.018 apart.
-     - Whether this fixes it is **not verified**.
-   - A cheap check, without a simulation:
-     - Post OP1 only.
-     - Compare the cut area with the fill area (`vcarve_check.py`: union of discs of radius = depth along the cutting moves below the face).
-     - Or ask Gabriel to look at the toolpath on screen.
-2. **QR depth (asked Gabriel 2026-12-08, no answer yet).** With the cap at −1.0, the QR finder centres (1.8 × 1.8) carve to 0.91 deep.
-   - Under them the recto is in the ripple field (≥ 1.58), so about 0.67 is left.
-   - Tell Gabriel. Optionally cap at 0.6, which leaves a small flat in the finder centres; that is fine for a QR.
-3. **DONE: `CAM.md` describes the ring method. Fills over the pocket (decision of 2026-12-08, method changed).**
-   - The first version put the whole merged QR into one capped engrave op. It left 14% of the QR uncut.
-   - Now:
-     - only the fills within the pocket + 0.3 mm are capped;
-     - they are cleared flat at 0.15 by V traces on offset rings (0.15 in from the edge, 0.15 apart; OP1 09);
-     - the rings reach 0.3 past the split, so the full V-carve's shallow edge along the split is cleaned up too;
-     - the area over the pocket is 5.1 mm².
-   - `CAM.md` still describes the capped V-carve. Its decision paragraph needs this update.
-4. **DONE: OP2 15–18 (see the table).** The boss is at the full 1.70 (ray on the model; the ripple starts at r 14.2),
-   so 18 is at 1.555. Original note:
-   - `RECTO TRACE_060`: the band line at y 15.58.
-   - `RECTO TRACE_065`: lettering at y 5–6.
-   - `RECTO TRACE_185`: bold lettering at y 8.6–11.9.
-   - `RECTO TRACE_145`: the mark on the flexure boss at (19, 32.5).
-   - To build:
-     - OP2 trace ops with T43, 300/300, axialOffset 1.70 − depth, placed before 15 (chamfer recto edge).
-     - Check the boss top height before setting 145's offset: `build_alu.py` seems to leave the boss at 1.68 (−skim). If so, use 1.68 − 0.145.
-5. **Pin-to-wall clearance (asked Gabriel 2026-12-08, no answer yet).**
-   - The 1.0 gap is cut with the Ø1 T10, an exact fit.
-   - The pin contour notches the seat about 2 mm at each pin, down to glue level.
-   - Not yet raised with Gabriel. Ask whether he has a Ø0.8 or Ø0.5 end mill.
-6. **Board measurements (Gabriel will measure; then test and adjust):**
-   - thickness at the joint edge;
+1. **Board measurements.** He'll measure:
+   - the thickness at the joint edge;
    - the two hole diameters;
-   - width between the rims.
-   - **Written: `fusion_board_update.py`** (dry run by default; notes in `CAM.md`). Pins take **+**(pin_d − 2)/2
-     (positive leaves a bigger pin; the minus sign below was wrong). With the nominal Ø2.10 holes the
-     `hole_min − 0.06` rule gives Ø2.04 pins, not the Ø2.00 cut now. Original note:
-     - set `board_t`, `hole_min` and `rims_w`;
-     - set stock to leave on OP2 09/10 (pins: −(pin_d − 2)/2) and 11/12 (wall: −wall_off);
-     - if the STEP is rebuilt (`build_alu.py --board-t`), re-import it and re-point the setup models.
-   - Expect small nicks at the pins if pin_d > 2.
-7. **Fit gauge CAM** (`hybrid_card_revA_fit_gauge.step`, the pocket alone at x ≥ 37). Proposed, not built:
-   - one setup on scrap;
-   - reuse OP2 04–14 and 18 with the same sketches.
-8. **DONE: both NC programs now write to `C:/Users/gabri/Desktop`; they post whole setups, so OP2 15–18 are in.**
-   - They exist and are set to the Grbl post from the local library. Their output folder is the session scratchpad.
-   - Gabriel posts himself and said not to bother. If you keep them, set the folder to `C:/Users/gabri/Desktop` as for Card v4.
-9. **Housekeeping: DONE (sketch deleted, all ops still valid; `CAM.md` updated; memory note updated).**
-   - Delete the unused `CAM RIPPLE_AREA` sketch.
-   - Finish `CAM.md`'s "This card" section from this file.
-   - Update the memory note.
+   - the width between the rims.
 
-## Things learnt about the Fusion API here
+   Then run `fusion_board_update.py`, dry run first.
+   - Pins take **+**(pin_d − 2)/2 stock to leave (positive leaves a bigger pin).
+   - The wall takes −wall_off.
+   - With the nominal Ø2.10 holes, the `hole_min − 0.06` rule gives Ø2.04 pins (stock 0.020).
+   - If the STEP is rebuilt (`build_alu.py --board-t`), re-import it and re-point the setup models.
+2. **Fit gauge CAM** (`hybrid_card_revA_fit_gauge.step`, the pocket alone at x ≥ 37). Proposed, not built:
+   - one setup on scrap;
+   - reuse OP2 04–14 and 18.
+3. **His tested first-call timeout for the Fusion MCP.** It is not recorded anywhere. Ask for it and save it to memory.
+
+## 6. Selection map (OP2), for re-picking after sketch edits
+
+| Op | Type | Selection |
+|---|---|---|
+| 04 | pocket2d | ChainSelection, 12 curves (pocket outline) |
+| 05, 07 | | SketchSelection of CAM WALL + PINS (AllLoops, StartInside) |
+| 06, 08, 13 | | SketchSelection of CAM SEAT STEP + PINS |
+| 09 / 10 | contour2d | Chains on the pin A circle and the blade B |
+| 11 / 12 | contour2d | ChainSelection, 12 curves (the wall) |
+| 14 | chamfer2d | SketchSelection of CAM PIN TOPS, AlwaysOutside |
+
+- Parameter name: `pockets` for pocket2d, `contours` for contour2d.
+- `ChainSelection` has no `loopType` / `sideType`; only `SketchSelection` does. A read script that asks a chain for them raises an AttributeError.
+
+## 7. Fusion API notes from this job
 
 - **Chain side** depends on the first edge's direction and the tool axis:
   - OP1 (Z flipped): reversed = inside.
   - OP2: normal = inside.
   - Pick by feed length: outside is the longer path.
-- **Pockets with islands:** use one sketch holding the outer loop plus the islands, with `SketchSelection` AllLoops +
-  `StartInsideSideType`. Chain selections cleared whole areas (24–29 m of feed).
-- **Default to override:** Fusion defaults `useStockToLeave` to true with 0.5. Set it explicitly.
+- **Pockets with islands:** use one sketch with the outer loop plus the islands, as a SketchSelection with AllLoops + StartInside. Chain selections cleared whole areas.
+- **Set `useStockToLeave` explicitly.** Fusion defaults it to true with 0.5.
 - **Heights:**
-  - Feed height must be below the retract height: feedHeight_offset 0.2, retract 0.4, clearance 1.6.
-  - Trace, engrave and face ops also need `feedHeight_mode 'from stock top'` or a 0.2 offset.
-  - Use `rampClearanceHeight` 0.15 and vertical lead radii 0.
-- **Chamfer2d** uses `chamferWidth` / `chamferTipOffset` (not `chamfer_width`).
-- **Pin chamfer:** a chain on blade B gave nothing. A sketch selection with AlwaysOutside works.
+  - Feed height must sit below retract: feed 0.2, retract 0.4, clearance 1.6.
+  - Trace, engrave and face ops need `feedHeight_mode 'from stock top'` or a 0.2 offset.
+  - `rampClearanceHeight` 0.15; vertical lead radii 0.
+- **Copying an op:**
+  1. `adsk.cam.CAMTemplate.createFromOperations([op])`
+  2. `adsk.cam.CreateFromCAMTemplateInput.create()`
+  3. `setup.createFromCAMTemplate2(inp)`, which returns a list.
+  - Reorder with `op.moveBefore(other)`.
+- **Setting curves:**
+  1. `cv = op.parameters.itemByName('curves').value`
+  2. `sels = cv.getCurveSelections(); sels.clear()`
+  3. `ss = sels.createNewSketchSelection(); ss.inputGeometry = [sketch]`
+  4. Set `loopType` and `sideType`.
+  5. `cv.applyCurveSelections(sels)`
+- **Posting a single op:**
+  1. `adsk.cam.PostProcessInput.create(name, os.path.join(cam.personalPostFolder,'grbl.cps'), folder, MillimetersOutput)`
+  2. `cam.postProcess(op, pi)`
+- **Generation:** `cam.generateToolpath(ObjectCollection)`. `isGenerating` can stay stale; check `isToolpathValid`.
+- **After deleting a sketch,** re-check toolpath validity a little later. It doesn't flag at once.
+- **Chamfer2d** uses `chamferWidth` / `chamferTipOffset`.
+- **Pin chamfer:** a chain on blade B gave nothing; a sketch selection with AlwaysOutside works.
 - **3D parallel (ripples):**
   - The boundary is `machiningBoundarySel`, with containment 'center'.
-  - Islands are honoured by the passes. The stay-down links are gouge-checked against the model only, so they dipped into the locating hole (the pin isn't in the model). `stayDownDistance` 1 mm fixed it.
-  - The first R37.5 boundary let the ball dive into the not-yet-cut pocket near the wall (up to 0.4 deep at 2000 mm/min). Hence CAM RIPPLE AREA 2:
-    - the box y ≥ BAND_Y − 1.5;
-    - minus the pocket and the R13 recess;
-    - minus the hole R1.6, joined to the outside by a 0.02 slit;
-    - it also covers the top rim, which carries ripples in the model.
-- **Engrave strategy:**
-  - The top is 'from contour'.
-  - A bottom limit just clamps Z, so wide areas keep an uncut middle.
-  - Touching loops confuse the region (open issue 1).
+  - Stay-down links are gouge-checked against the model only, so they dipped into the locating hole. `stayDownDistance` 1 mm fixed it.
+- **Engrave:**
+  - A bottom limit only clamps Z.
+  - Touching loops confuse the region, so `cam_engrave.py` shrinks the full-depth fills by 0.006.
 - **API quirks:**
   - `cam.setups.itemByName` raises when there's no match; loop instead.
-  - `itemByProductType('DesignProductType')` failed once after a Fusion update; use `activeProduct` as a fallback.
-  - `modelOrientation` flips did nothing; use `wcs_orientation_mode 'axesZX'` with axis selections and flips.
-- **Sketch creation:**
-  - About 30 ms per line with `isComputeDeferred`. Keep each script under about 3000 lines and ~60 s.
-  - Simplify polylines first (shapely `simplify(0.003)`).
-- **Checking without a simulation:** post the setup and parse the G-code per op (min/max Z of cutting moves, X/Y extents, low points mapped to model coordinates). It caught all the problems above.
+  - `itemByProductType('DesignProductType')` once failed; fall back to `activeProduct`.
+  - `nc.postConfiguration.name` doesn't exist.
+- **Sketch creation:** about 30 ms per line with `isComputeDeferred`. Keep each script under about 60 s.
+- **Checking without a simulation:** post single ops and parse the G-code (min/max Z of cutting moves, extents, low points mapped to model coordinates).
 
-## Decisions so far (Gabriel)
+## 8. Decisions so far (Gabriel)
 
-- Option 2: cap the verso QR depth over the ledge at 0.15. It is now done as a flat 0.15 clear, see issue 3.
-- One card only, with the same locating ear as Card v4 (reuses the spoilboard holes). T40 is fine for the recess.
+- Cap the verso QR depth over the ledge at 0.15, done as a flat 0.15 clear (OP1 09). Elsewhere no cap (1d).
+- One card only, with the same locating ear as Card v4. T40 is fine for the recess.
+- OP2 stock comes from OP1 with continue machining.
+- No tool below Ø1. The pin-to-wall gap is solved with R2.2 relief arcs (1b).
+- Spot the QR alignment dot (1c).
 - He'll measure the PCB later, then tests and adjustments.
-- Save as you go. Quick MCP check first, every time. Nothing resource-intensive unless needed.
+- Save as you go. Quick check first, every time. Nothing resource-intensive unless needed.
