@@ -115,7 +115,7 @@ def recto(backlit=False):
     a = [spring(cx, cy, 1, "GG"), hole(50, 50)]
     a.append(P(f"M0,{BAND} H{jx(BAND):.1f}", 1.2, "#5d646c"))
     a.append(T(jx(454) - 24, 454, "GABRIEL", 3.35, ENG, "end", 1.5))
-    a.append(T(jx(488) - 24, 488, "MANUFACTURING", 1.15, ENG, "end", 0.9))
+    a.append(T(jx(488) - 24, 488, "HARDWARE", 1.15, ENG, "end", 0.9))
     top = "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="10" fill="#d5d8dc" stroke="#30353a" stroke-width="1.2"/><circle cx="{x-1.5:.1f}" cy="{y-1.5:.1f}" r="6" fill="#eef0f2" opacity=".7"/>' for x, y in PINS)
     lit = None
     if backlit:

@@ -6,7 +6,12 @@ Other references:
 - Survey of the first card and the QR decision: `cad/hybrid/CAM.md`.
 - Engraving geometry: `cad/hybrid/cam_engrave.py`.
 
-## DONE 2026-12-10: new QR caption "SCAN - PORTFOLIO" in Fusion (CAM + assembly). Brief: `BRIEF-qr-caption.md`
+## TODO 2026-12-10: recto title MANUFACTURING -> HARDWARE, not yet in Fusion (CAM + assembly). Brief: `BRIEF-engraving-text.md` (next to this file / `cad/hybrid/`)
+
+- Source: `concept_b2.py` line 118. Only `RECTO TRACE_065` changes: 103 old segments out, 69 new in. Script: `fusion_engrave_update.py`.
+- Also left from the caption: OP1R 06 "Engrave 0.050" still cuts the old caption; regenerate it.
+
+## DONE 2026-12-10: new QR caption "SCAN - PORTFOLIO" in Fusion (CAM + assembly). Brief: `BRIEF-qr-caption.md` (superseded by `BRIEF-engraving-text.md`)
 
 - CAM: `fusion_caption_update.py` found the 253 old segments (sketch 2: 53, 3: 53, 4: 147), deleted them and drew the 175 new ones in `VERSO TRACE_050 4`. Line counts now 1319 / 1219 / 1258 / 1305. Saved.
 - OP1 06 "Engrave 0.050" is a Trace op (parameter `curves`, not `contours`) that selects the four `VERSO TRACE_050` sketches as whole-sketch `SketchSelection`s, so nothing was re-picked. Regenerated alone: valid, no warnings; saved after generation. Not posted.
