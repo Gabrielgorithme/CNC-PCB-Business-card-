@@ -6,7 +6,7 @@ Other references:
 - Survey of the first card and the QR decision: `cad/hybrid/CAM.md`.
 - Engraving geometry: `cad/hybrid/cam_engrave.py`.
 
-## TODO 2026-12-10: new QR caption, not yet in Fusion
+## TODO 2026-12-10: new QR caption, not yet in Fusion (CAM + assembly). Full brief: `BRIEF-qr-caption.md` (next to this file / `cad/hybrid/`)
 
 - Gabriel changed the verso caption under the QR from "SCAN · CAD · TOOLPATHS · VIDEO" to "SCAN - PORTFOLIO", centred under the QR (`design/hybrid/concept_b2.py` line 189, committed).
 - `cam_engrave.py` re-run: only `VERSO TRACE_050` changes. 32 old polylines (253 segments) out, 18 new (175 segments) in, all in y 20.68-21.38.
