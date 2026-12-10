@@ -89,3 +89,5 @@ the origin, the board's two faces carrying `pcb/revA/out/decal_front.jpg` and `d
 (centre 63.7175, 26.99; 43.565 x 47.42 mm; the back one with X reversed). Fusion's own check on that document:
 aluminium body solid, 4401.7 mm3 (12.4 g of 7075), no interference between any two of the eleven bodies.
 Updated 2026-11-26 to the 2 mm flexure slots, the new title block and the board's final face images.
+Updated 2026-12-10 to the verso QR caption "SCAN - PORTFOLIO": aluminium body re-imported (name and appearance kept),
+4401.8 mm3, still no interference between any two of the eleven bodies.

@@ -6,15 +6,13 @@ Other references:
 - Survey of the first card and the QR decision: `cad/hybrid/CAM.md`.
 - Engraving geometry: `cad/hybrid/cam_engrave.py`.
 
-## TODO 2026-12-10: new QR caption, not yet in Fusion (CAM + assembly). Full brief: `BRIEF-qr-caption.md` (next to this file / `cad/hybrid/`)
+## DONE 2026-12-10: new QR caption "SCAN - PORTFOLIO" in Fusion (CAM + assembly). Brief: `BRIEF-qr-caption.md`
 
-- Gabriel changed the verso caption under the QR from "SCAN · CAD · TOOLPATHS · VIDEO" to "SCAN - PORTFOLIO", centred under the QR (`design/hybrid/concept_b2.py` line 189, committed).
-- `cam_engrave.py` re-run: only `VERSO TRACE_050` changes. 32 old polylines (253 segments) out, 18 new (175 segments) in, all in y 20.68-21.38.
-- Fusion was not running, so the CAM document still has the old caption. To apply:
-  1. Run `fusion_caption_update.py` (next to this file; also `cad/hybrid/` in the repo) as a read-only script with `DRY = True`. It must report 253 old segments and print how OP1 06 selects its sketches.
-  2. Set `DRY = False` and run it as a normal script. It deletes those segments, draws the new ones in the same sketch and saves.
-  3. If OP1 06 uses a ChainSelection, re-pick. Then regenerate OP1 06 only and save again once it has finished.
-- The mock-up renders `design/hybrid/out/B2_*.jpg` still show the old caption (no rsvg-convert on the PC).
+- CAM: `fusion_caption_update.py` found the 253 old segments (sketch 2: 53, 3: 53, 4: 147), deleted them and drew the 175 new ones in `VERSO TRACE_050 4`. Line counts now 1319 / 1219 / 1258 / 1305. Saved.
+- OP1 06 "Engrave 0.050" is a Trace op (parameter `curves`, not `contours`) that selects the four `VERSO TRACE_050` sketches as whole-sketch `SketchSelection`s, so nothing was re-picked. Regenerated alone: valid, no warnings; saved after generation. Not posted.
+- Open: OP1R 06 "Engrave 0.050" selects the same four sketches, so its toolpath still cuts the old caption. Not regenerated (the brief said OP1 06 only).
+- Assembly: engraved aluminium rebuilt (`build_alu.py --engrave`), imported at the origin and moved into `aluminium_7075_engraved` as body `aluminium` (Aluminum - Satin kept); the old body and the import's empty component deleted. No joints or references in that document. Fusion volume 4401.81 mm3 (was 4401.67), 0 interferences across the 11 bodies. Saved. OneDrive `alu_revA/` holds the new STEP; the previous one is kept as `hybrid_card_revA_alu_engraved_old-caption.step`.
+- Mock-up: `design/hybrid/generate.py b2` re-run in the cloud (rsvg-convert there); only `B2_verso.jpg` changed and was refreshed in the repo.
 
 ## STATUS 2026-12-09 17:30: section 1 done in Fusion (saved)
 
