@@ -91,3 +91,5 @@ aluminium body solid, 4401.7 mm3 (12.4 g of 7075), no interference between any t
 Updated 2026-11-26 to the 2 mm flexure slots, the new title block and the board's final face images.
 Updated 2026-12-10 to the verso QR caption "SCAN - PORTFOLIO": aluminium body re-imported (name and appearance kept),
 4401.8 mm3, still no interference between any two of the eleven bodies.
+Updated 2026-12-10 to the recto title "HARDWARE" (was MANUFACTURING): aluminium body re-imported the same way,
+4402.0 mm3, still no interference between any two of the eleven bodies.

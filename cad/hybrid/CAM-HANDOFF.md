@@ -6,16 +6,19 @@ Other references:
 - Survey of the first card and the QR decision: `cad/hybrid/CAM.md`.
 - Engraving geometry: `cad/hybrid/cam_engrave.py`.
 
-## TODO 2026-12-10: recto title MANUFACTURING -> HARDWARE, not yet in Fusion (CAM + assembly). Brief: `BRIEF-engraving-text.md` (next to this file / `cad/hybrid/`)
+## DONE 2026-12-10: recto title MANUFACTURING -> HARDWARE in Fusion (CAM + assembly), and OP1R 06 for the caption. Brief: `BRIEF-engraving-text.md`
 
-- Source: `concept_b2.py` line 118. Only `RECTO TRACE_065` changes: 103 old segments out, 69 new in. Script: `fusion_engrave_update.py`.
-- Also left from the caption: OP1R 06 "Engrave 0.050" still cuts the old caption; regenerate it.
+- CAM: `fusion_engrave_update.py` found 103 of 103 old segments in `RECTO TRACE_065`, deleted them and drew the 69 new ones in the same sketch (now 69 curves, x 25.27-39.88, y 5.18-6.33, Z 0). Saved.
+- Ops on the changed sketches, all whole-sketch `SketchSelection`s (nothing re-picked): OP2 16 "Engrave recto 0.065 lettering" on `RECTO TRACE_065` (no copy in another setup); OP1 06 and OP1R 06 "Engrave 0.050" on `VERSO TRACE_050 1-4`.
+- Regenerated OP2 16 and OP1R 06 only: both valid, no warnings; saved after generation. OP1 06 left as it was (valid since the caption change). Not posted.
+- Assembly: engraved aluminium rebuilt (`build_alu.py --engrave`), swapped in as before (body `aluminium` in `aluminium_7075_engraved`, Aluminum - Satin). Fusion volume 4402.02 mm3 (was 4401.81), 0 interferences across the 11 bodies; recto reads HARDWARE next to the gold ENGINEER. Saved. OneDrive `alu_revA/`: previous STEP kept as `hybrid_card_revA_alu_engraved_old-title.step`.
+- Mock-up: `B2_recto.jpg` and `B2_backlit.jpg` refreshed (see the commit).
 
 ## DONE 2026-12-10: new QR caption "SCAN - PORTFOLIO" in Fusion (CAM + assembly). Brief: `BRIEF-qr-caption.md` (superseded by `BRIEF-engraving-text.md`)
 
 - CAM: `fusion_caption_update.py` found the 253 old segments (sketch 2: 53, 3: 53, 4: 147), deleted them and drew the 175 new ones in `VERSO TRACE_050 4`. Line counts now 1319 / 1219 / 1258 / 1305. Saved.
 - OP1 06 "Engrave 0.050" is a Trace op (parameter `curves`, not `contours`) that selects the four `VERSO TRACE_050` sketches as whole-sketch `SketchSelection`s, so nothing was re-picked. Regenerated alone: valid, no warnings; saved after generation. Not posted.
-- Open: OP1R 06 "Engrave 0.050" selects the same four sketches, so its toolpath still cuts the old caption. Not regenerated (the brief said OP1 06 only).
+- OP1R 06 "Engrave 0.050" selects the same four sketches; it was left out here and regenerated with the HARDWARE change (block above).
 - Assembly: engraved aluminium rebuilt (`build_alu.py --engrave`), imported at the origin and moved into `aluminium_7075_engraved` as body `aluminium` (Aluminum - Satin kept); the old body and the import's empty component deleted. No joints or references in that document. Fusion volume 4401.81 mm3 (was 4401.67), 0 interferences across the 11 bodies. Saved. OneDrive `alu_revA/` holds the new STEP; the previous one is kept as `hybrid_card_revA_alu_engraved_old-caption.step`.
 - Mock-up: `design/hybrid/generate.py b2` re-run in the cloud (rsvg-convert there); only `B2_verso.jpg` changed and was refreshed in the repo.
 
