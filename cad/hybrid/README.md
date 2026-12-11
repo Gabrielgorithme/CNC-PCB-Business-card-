@@ -93,3 +93,5 @@ Updated 2026-12-10 to the verso QR caption "SCAN - PORTFOLIO": aluminium body re
 4401.8 mm3, still no interference between any two of the eleven bodies.
 Updated 2026-12-10 to the recto title "HARDWARE" (was MANUFACTURING): aluminium body re-imported the same way,
 4402.0 mm3, still no interference between any two of the eleven bodies.
+Updated 2026-12-11 to the 0.15 edge breaks (pocket wall top, window edge, spring recess rim and boss): aluminium body
+re-imported the same way, 4397.0 mm3, still no interference between any two of the eleven bodies.

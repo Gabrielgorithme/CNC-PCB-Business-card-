@@ -6,9 +6,20 @@ Other references:
 - Survey of the first card and the QR decision: `cad/hybrid/CAM.md`.
 - Engraving geometry: `cad/hybrid/cam_engrave.py`.
 
-## TODO 2026-12-11: edge-break chamfers 0.15 (pocket wall top, window edge, spring recess rim + boss on both faces), not yet in Fusion (CAM + assembly). Brief: `BRIEF-edge-breaks.md` (next to this file / `cad/hybrid/`)
+## DONE 2026-12-11: batch of 10 (OP1 x10 plate, OP2 x10 on the bed pins), edge breaks in Fusion (CAM + assembly), op 16 depth fix
 
-- Source: `build_alu.py` (`EDGE_BREAK`, `chamfer_ring`, `chamfer_circle`). The window edge cannot be machined within about 1.3 mm of each pin (the V cone hits the pin tops), so it is deburred by hand there.
+Batch programs (posted to OneDrive `nc_x10/`, grbl.cps):
+- `11_hybrid_revA_OP1_x10.nc`: new setup "OP1 x10 - Verso, 300x200x2 plate, 5x2 cards". Fixed box 300 x 200 x 2, WCS = plate front-left corner, plate top. 15 ops copied from OP1 (selections re-applied); faces 01/12 limited to a 60 x 100 cell per card (`CAM CELL OP1` sketch). Linear pattern (Pattern1): 5 x 60 mm along machine X, 2 x 100 mm along machine Y, order by operation. Part-off (04, 05) last. Fusion estimate 182 min (single OP1 19.3 min).
+- `2_hybrid_revA_OP2_x10.nc`: the OP2 setup itself is patterned (stock still from OP1; untick `usePattern` on Pattern3 for one card at F1). Pattern2 = linear 5 x 57.48 mm along machine X (front row F1-F5); Pattern3 = circular 2 x 180 deg about `CAM AXIS OP2 x10 back row` (machine X155.43 Y102.49 = WCS X114.96 Y89.55 = model -1.75, 141.95), which gives the back row B1-B5 on HY-B*H / X10-P*E pins. Order by operation in both. Fusion estimate 166 min.
+- Checked on the posts: every op 10 instances, ops in setup order, 7 / 9 tool changes (same as one card), deepest cut = stock underside (OP1 -2.000, OP2 -1.850), no XY rapid below the stock top, OP2 inside machine X 11.3-299.6 Y 10.8-194.1; back-row features = front row rotated 180 deg about that point (checked on the pins and the window).
+- OP2 faces 01/21 now use `CAM FACE OUTLINE OP2` (card bbox 0..85.6 x 0..53.98) as stock contour: they no longer spill onto the neighbouring stations or past X300; 47 -> 37 s each.
+
+Edge breaks (`BRIEF-edge-breaks.md`):
+- CAM: OP2 19a (pocket wall top, CAM POCKET WALL), 19b (recess rim + boss, CAM RECESS), 21c (window edge on the glue land, before 22, sketch `CAM CHAMFER WINDOW`, gaps at the pins: tool axis 2.60 from pin A and B); OP1 10b and OP1R 10b (recess rim + boss, verso). All T43, tip 0.15 below the edge.
+- Assembly: `build_alu.py --engrave` re-run, swapped in as before (body `aluminium`, Aluminum - Satin). Fusion volume 4397.02 mm3 (was 4402.02: -5.00, brief expected about -6.75 on the unengraved body; part of the chamfer volume falls on engraving already cut), bounding box unchanged, 0 interferences across the 11 bodies. Saved. OneDrive `alu_revA/`: previous STEP kept as `hybrid_card_revA_alu_engraved_old-no-edge-breaks.step`.
+
+Op 16 fix (found while checking the batch post):
+- `RECTO TRACE_065` (sketch plane at model Z 1.70) had its 69 curves at sketch Z -1.70, i.e. on the card underside (the 2026-12-10 block above says Z 0: it was world Z 0). The trace followed them, so OP2 16 engraved 0.065 below the card bottom (WCS -1.915): into the bed. Curves moved +1.70 onto the sketch plane; OP2 16 now bottoms at -0.215 (0.065 under the faced recto). Cause: `fusion_engrave_update.py` maps points with `modelToSketchSpace(x, y, 0)`; on a recto sketch use Z = 1.70.
 
 ## DONE 2026-12-10: recto title MANUFACTURING -> HARDWARE in Fusion (CAM + assembly), and OP1R 06 for the caption. Brief: `BRIEF-engraving-text.md`
 
