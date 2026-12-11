@@ -23,6 +23,7 @@ import make_step as B
 L, W, T = G.CARD_W, G.CARD_H, G.CARD_T
 Y = B.Y
 CHAMFER = 0.15                                   # outer edges, both faces
+EDGE_BREAK = 0.15                                # pocket wall top, window edge, flexure recess edges (2026-12-11)
 R_POCKET, R_BOSS, WEB, SLOT_W = 13.0, 4.8, 0.40, 2.0   # flexure, as on v1; slots 2.0 since 2026-11-26 (2 mm end mill on the same centrelines)
 FLEX_DEPTH = (T - WEB) / 2
 HOLE = (5.0, W - 5.0, 3.0)                       # x, y, diameter
@@ -49,6 +50,26 @@ def pin_solids(z):
     b = cq.Workplane("XY").circle(G.PIN_D / 2).extrude(h).val().intersect(slab)
     b = cq.Workplane(obj=b).faces(">Z").chamfer(G.PIN_CHAMFER).val()
     return [s.translate(cq.Vector(p[0], p[1], z["glue"])) for s, p in zip((a, b), PINS)]
+
+
+def chamfer_ring(face, z_edge, c, h=0.05):
+    """45 deg chamfer c on the edge where the boundary of `face` (a planar region, metal outside it) meets the flat
+    level z_edge, cut at constant Z like the CAM's 2D chamfer: the band between the region and its outward offsets,
+    offset 0 at z_edge - c, offset c + h at z_edge + h. Where the real top is lower (ripple troughs) it comes out
+    narrower, as it will on the machine."""
+    lo = face.outerWire().translate(cq.Vector(0, 0, z_edge - c - face.Center().z))
+    hi = face.outerWire().offset2D(c + h, "intersection")[0].translate(cq.Vector(0, 0, z_edge + h - face.Center().z))
+    band = cq.Solid.makeLoft([lo, hi], True)
+    inner = B.prism(face.translate(cq.Vector(0, 0, -face.Center().z)), z_edge - c - 1, z_edge + h + 1)
+    return band.cut(inner)
+
+
+def chamfer_circle(r, z_edge, c, outward, down, h=0.05):
+    """45 deg chamfer c on a circular edge of radius r about the flexure centre at level z_edge. outward: metal is
+    outside the circle (the recess rim), else inside it (the boss). down: the face is the recto (cut from above)."""
+    s, d = (1 if outward else -1), (1 if down else -1)
+    pts = [(r, z_edge - d * c), (r + s * (c + h), z_edge + d * h), (r - s * 0.01, z_edge + d * h), (r - s * 0.01, z_edge - d * c)]
+    return cq.Workplane("XZ").polyline(pts).close().revolve(360, (0, 0, 0), (0, 1, 0)).val().translate(cq.Vector(SPR[0], SPR[1], 0))
 
 
 def build(board_t=G.BOARD_T, ripple=True):
@@ -84,6 +105,12 @@ def build(board_t=G.BOARD_T, ripple=True):
     card = card.cut(B.prism(B.region(), z["seat"], T + 1))                               # walls, down to the seating land
     card = card.cut(B.prism(B.region(offset=-G.SEAT_W), z["glue"], T + 1))               # glue land, lower by the bond line
     card = card.cut(B.prism(B.region(G.LEDGE, G.RIM_LEDGE), -1, T + 1))                  # window: nothing behind the antenna
+    # edge breaks: wall top (from the faced recto), window edge on the glue land, recess rim + boss on both faces.
+    # In CAM the window edge cannot be chamfered within ~1.3 mm of each pin (the V's cone hits the pin tops).
+    card = card.cut(chamfer_ring(B.region(), T, EDGE_BREAK))
+    card = card.cut(chamfer_ring(B.region(G.LEDGE, G.RIM_LEDGE), z["glue"], EDGE_BREAK))
+    for zz, down in ((T, True), (0.0, False)):
+        card = card.cut(chamfer_circle(R_POCKET, zz, EDGE_BREAK, True, down)).cut(chamfer_circle(R_BOSS, zz, EDGE_BREAK, False, down))
     pins = pin_solids(z)
     for p in pins: card = card.fuse(p)
     return card.clean(), pins, z

@@ -6,6 +6,10 @@ Other references:
 - Survey of the first card and the QR decision: `cad/hybrid/CAM.md`.
 - Engraving geometry: `cad/hybrid/cam_engrave.py`.
 
+## TODO 2026-12-11: edge-break chamfers 0.15 (pocket wall top, window edge, spring recess rim + boss on both faces), not yet in Fusion (CAM + assembly). Brief: `BRIEF-edge-breaks.md` (next to this file / `cad/hybrid/`)
+
+- Source: `build_alu.py` (`EDGE_BREAK`, `chamfer_ring`, `chamfer_circle`). The window edge cannot be machined within about 1.3 mm of each pin (the V cone hits the pin tops), so it is deburred by hand there.
+
 ## DONE 2026-12-10: recto title MANUFACTURING -> HARDWARE in Fusion (CAM + assembly), and OP1R 06 for the caption. Brief: `BRIEF-engraving-text.md`
 
 - CAM: `fusion_engrave_update.py` found 103 of 103 old segments in `RECTO TRACE_065`, deleted them and drew the 69 new ones in the same sketch (now 69 curves, x 25.27-39.88, y 5.18-6.33, Z 0). Saved.
