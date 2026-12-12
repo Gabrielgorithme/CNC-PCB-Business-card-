@@ -6,6 +6,8 @@ Other references:
 - Survey of the first card and the QR decision: `cad/hybrid/CAM.md`.
 - Engraving geometry: `cad/hybrid/cam_engrave.py`.
 
+## DONE 2026-12-12 20:50: OP1 09 (VERSO FILLS LEDGE = the QR modules over the pocket, flat 0.15, all 91 curves inside the QR frame) moved from step 2 to step 1, right after 08 QR fills, on the one-card and x10 setups (Gabriel). No other step-2 geometry lies inside the QR frame. Check: 09 cut points identical to before, every other block identical, same tools (step 1 T20/T45/T43, step 2 T40/T20/T43/T31/T45). 1a 7.5, 1b 11.3, 11a 73.8, 11b 104.5 min.
+
 ## DONE 2026-12-12 17:25: OP2 facing 01/21 feed 3000 -> 1500 mm/min, same as OP1 (Gabriel). 56.4 s per card each; OP2 x10 estimate 172.4 min. Full check of all five programs before this: op order, instance counts, depths, extents, rapids all as intended.
 
 ## DONE 2026-12-12 17:10: facing limited to card + ear on the one-card OP1 too
