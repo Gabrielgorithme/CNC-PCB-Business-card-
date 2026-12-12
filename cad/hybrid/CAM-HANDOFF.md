@@ -6,6 +6,19 @@ Other references:
 - Survey of the first card and the QR decision: `cad/hybrid/CAM.md`.
 - Engraving geometry: `cad/hybrid/cam_engrave.py`.
 
+## STATE 2026-12-12 14:15: verso order changed to "rough, paint, settle, finish" (Gabriel)
+
+Why: on the scrapped x9 plate the skim erased the 0.05 engravings after the paint pause (plate lifted > 0.2 mm, worst at the left end: A1 and B2). The cards are now parted off first so any lift is card-scale, the heavy one-sided cut (face rough) is done before the pause, and everything with a 0.05 tolerance is cut and skimmed after it in one session. Only the QR spans the pause (90 deg V: module width changes by 2 x the lift). This overrides "part-off last" for these OP1 setups only (Gabriel's decision).
+
+OP1 setups (1 card: programs 1a / 1b; x10: 11a / 11b), same toolpaths as the 11:00 state, reordered:
+- Step 1: 04 part-off rough, 05 part-off finish, 01 face rough, 08 QR fills, QR dot, 06 QR outline. Then paint the QR (acetone-based car paint, applied locally) and let it dry. Tools T20, T45, T43.
+- Step 2 (stock from step 1): 02, 02b recess, 03 holes, 06 engravings without QR outline, 07, 08 arrowheads, 09, 10, 10b, 11, 12 skim. Tools T40, T20, T43, T31, T45.
+- OP2 x10 unchanged (post byte-identical).
+
+Posts in OneDrive `CNC-PCB Version/nc/`: `1a_..._step1_partoff_face_QR` 7.7 min, `1b_..._step2_engrave_skim` 11.8 min, `11a_..._x10_step1_partoff_face_QR` 68.7 min, `11b_..._x10_step2_engrave_skim` 105.6 min, `2_hybrid_revA_OP2_x10` 166 min. The morning's four OP1 files are in `nc/_old_order_2026-12-12_morning/`. Checked: all 17 (1 card) / 170 (x10) op blocks point-for-point identical to the morning posts, every x10 op on 10 cards, through cuts at -2.000.
+
+Open points: the QR outline (0.05 deep) still spans the pause with the QR, as Gabriel grouped it; the recess (02) is cut after the pause, right before the engravings - it could move to step 1 if paint can be kept out of it. Untested: face rough and recess roughing on cards held only by their own tape patch.
+
 ## STATE 2026-12-12 11:00: document cleaned up (the x9 plate was scrapped, warped > 0.2 mm)
 
 `Hybrid card revA - CAM` now holds 5 setups, in this order (each stock chains from the one above it where noted):
