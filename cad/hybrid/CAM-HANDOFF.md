@@ -6,6 +6,10 @@ Other references:
 - Survey of the first card and the QR decision: `cad/hybrid/CAM.md`.
 - Engraving geometry: `cad/hybrid/cam_engrave.py`.
 
+## DONE 2026-12-12 17:10: facing limited to card + ear on the one-card OP1 too
+
+Gabriel's change on the x10 (found in the document): sketch `CAM FACE OUTLINE OP2` stretched in X from 85.60 to 92.87 (the ear reaches 91.11), and selected as stock contour on OP1 x10 01 (face rough) and 12 (face finish). Reading: with part-off first, only card + ear are parts, so facing the skeleton is wasted time; and the ear must be faced with the card, or it stays 0.27 proud of the verso and the card rocks on it in OP2 (verso down on the bed). Applied to OP1 step 1 01 and step 2 12 (one card; they faced the whole 60 x 100 blank before): 91.7 -> 78.4 s each. Post check: facing extents relative to the part-off path identical to the x10 card (ear end covered 2.5 past the part-off path). Note: the same sketch also bounds OP2 01/21, so the recto facing now covers the ear as well (scrap after 22; a few seconds). All setups regenerated, reposted: 1a 7.3, 1b 11.6, 2 163.6 (stock from the one-card OP1 now without faced skeleton), 11a 71.6, 11b 106.7 min.
+
 ## DONE 2026-12-12 15:00: vertical edge break at the top-right pocket corner (Gabriel; missed in the 2026-12-11 edge breaks)
 
 Edge: where the top pocket wall (y = W - RIM = 50.80) meets the card's right end (x = 85.60), from the seat land (Z 0.48) up through the recto. 45 deg flat 0.15 x 0.15. The bottom-right twin (85.60, 3.18) was not asked for and is left sharp.
