@@ -6,6 +6,19 @@ Other references:
 - Survey of the first card and the QR decision: `cad/hybrid/CAM.md`.
 - Engraving geometry: `cad/hybrid/cam_engrave.py`.
 
+## STATE 2026-12-12 11:00: document cleaned up (the x9 plate was scrapped, warped > 0.2 mm)
+
+`Hybrid card revA - CAM` now holds 5 setups, in this order (each stock chains from the one above it where noted):
+1. "OP1 step 1 - QR" (1 card, program 1a, fixed 60 x 100 x 2 blank, WCS ear hole / blank top): 01 face rough, 02, 02b, 03 holes, 08 QR fills only, QR dot, 06 QR outline only. Then paint the QR and let it dry.
+2. "OP1 step 2 - rest" (1 card, program 1b, stock from step 1): 06 without QR outline, 07, 08 arrowheads only, 09, 10, 10b, 11, 12 skim, 04, 05 part-off. In the old combined OP1, 05 (part-off finish wall, through) sat right after 03, i.e. the card was freed before engraving; here 04 then 05 are last, as in x10 (Gabriel's part-off-last rule) - move 05 back if that was deliberate.
+3. "OP2 x10" (program 2, stock from OP1 step 2, WCS PL-06 / stock top): unchanged; untick Pattern3 for one card at F1. Post identical to the 2026-12-11 16:20 one.
+4. "OP1 x10 step 1 - QR" (program 11a, 300 x 200 x 2 plate, grid 59.58 x 93.2 centred, stock offsets 4.05 / 9.4, WCS plate front-left corner / plate top).
+5. "OP1 x10 step 2 - rest" (program 11b, stock from x10 step 1).
+
+Deleted: OP1 (combined), OP1 x10 (combined, 60 x 100 grid), all OP1 x9 setups (combined, steps, current plate, test B2), OP1 copy, OP2 x8, FIT GAUGE, PREP, OP1R; card occurrences `...1:10`-`1:25` (only `...1:1` left); the 6 NC programs left empty. NC programs now: NCProgram7 (OP2 x10, "2") + `1a`, `1b`, `11a`, `11b` (Grbl, output to the Desktop like NCProgram7). Fusion version history has the earlier state.
+
+Posts in OneDrive `CNC-PCB Version/nc/` (the files in `nc_x10/` are history): 1a 7.9 min, 1b 11.7 min, 2 166 min, 11a 68 min, 11b 107 min. Checked: every OP1 op identical to the combined OP1 except the split 06 (same path) and 08 (V-carve passes re-planned: same cut area and max depth, depth within 0.036 mm); x10 steps card-for-card identical to the verified x9 steps (08 QR within 0.035 mm), plus the front-left card; OP2 x10 identical.
+
 ## DONE 2026-12-11: batch of 10 (OP1 x10 plate, OP2 x10 on the bed pins), edge breaks in Fusion (CAM + assembly), op 16 depth fix
 
 Batch programs (posted to OneDrive `nc_x10/`, grbl.cps):
