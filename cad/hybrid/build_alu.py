@@ -24,6 +24,7 @@ L, W, T = G.CARD_W, G.CARD_H, G.CARD_T
 Y = B.Y
 CHAMFER = 0.15                                   # outer edges, both faces
 EDGE_BREAK = 0.15                                # pocket wall top, window edge, flexure recess edges (2026-12-11)
+CORNER_X, CORNER_Y = L, W - G.RIM                # vertical edge where the top pocket wall meets the right end (2026-12-12)
 R_POCKET, R_BOSS, WEB, SLOT_W = 13.0, 4.8, 0.40, 2.0   # flexure, as on v1; slots 2.0 since 2026-11-26 (2 mm end mill on the same centrelines)
 FLEX_DEPTH = (T - WEB) / 2
 HOLE = (5.0, W - 5.0, 3.0)                       # x, y, diameter
@@ -111,6 +112,11 @@ def build(board_t=G.BOARD_T, ripple=True):
     card = card.cut(chamfer_ring(B.region(G.LEDGE, G.RIM_LEDGE), z["glue"], EDGE_BREAK))
     for zz, down in ((T, True), (0.0, False)):
         card = card.cut(chamfer_circle(R_POCKET, zz, EDGE_BREAK, True, down)).cut(chamfer_circle(R_BOSS, zz, EDGE_BREAK, False, down))
+    # vertical edge break at the top-right corner of the pocket (pocket wall y = W - RIM meets the end face x = L):
+    # a 45 deg flat 0.15 x 0.15, from the seat land up through the recto, side-milled in OP2
+    tri = cq.Wire.makePolygon([cq.Vector(CORNER_X - EDGE_BREAK - 0.05, CORNER_Y - 0.05, 0), cq.Vector(CORNER_X + 0.05, CORNER_Y - 0.05, 0),
+                               cq.Vector(CORNER_X + 0.05, CORNER_Y + EDGE_BREAK + 0.05, 0)], close=True)
+    card = card.cut(B.prism(cq.Face.makeFromWires(tri), z["seat"], T + 1))
     pins = pin_solids(z)
     for p in pins: card = card.fuse(p)
     return card.clean(), pins, z

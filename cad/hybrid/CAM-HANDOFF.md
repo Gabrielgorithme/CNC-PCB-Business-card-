@@ -6,6 +6,14 @@ Other references:
 - Survey of the first card and the QR decision: `cad/hybrid/CAM.md`.
 - Engraving geometry: `cad/hybrid/cam_engrave.py`.
 
+## DONE 2026-12-12 15:00: vertical edge break at the top-right pocket corner (Gabriel; missed in the 2026-12-11 edge breaks)
+
+Edge: where the top pocket wall (y = W - RIM = 50.80) meets the card's right end (x = 85.60), from the seat land (Z 0.48) up through the recto. 45 deg flat 0.15 x 0.15. The bottom-right twin (85.60, 3.18) was not asked for and is left sharp.
+- Source: `build_alu.py` (`CORNER_X/Y`, triangular prism from z_seat), `cam_sketches.py` (`CAM CORNER FACET`). Removed volume 0.0121 mm3; fit checks unchanged (interference 0, pins 0.050, glue land 0.080). Engraved body 13515 faces (was 13514). `hybrid_card_revA_alu.step`, assembly and fit gauge STEPs rebuilt.
+- Assembly: body swapped as before, 4397.0246 -> 4397.0125 mm3 (-0.0121), bbox unchanged, 0 interferences / 11 bodies, saved. OneDrive `alu_revA/`: previous STEP kept as `hybrid_card_revA_alu_engraved_old-no-corner-facet.step`.
+- CAM: new OP2 op `12b Corner facet 0.15 ... - T10` (template copy of 12: T10 D1, 2D contour, 24000 rpm, 600 mm/min, one pass full depth, bottom from contour on PL_SEAT = seat land). Sketch `CAM CORNER FACET - T10 CENTRE LINE` on PL_SEAT = facet line offset 0.5 to the air side, compensation off (computer compensation put the tool on the metal side whatever the side setting, and only the first chain segment is machined, so segment 1 runs past the facet end). Placed after 12, before 13 (T10 group, no extra tool change). Check on the post: 10 instances, tool centre 0.501 from the facet line on the air side, Z -1.370 (= seat 0.48), 0.7 s per card. The CAM body (Body1) is not modified: like the other edge breaks, it exists only in the toolpaths.
+- Adding the sketch invalidated OP2; regenerated. 240 of 270 blocks identical to the 14:15 post; 03, 05, 07 (adaptive) re-planned with identical depths and extents. Fusion estimate 165.9 min, 9 tool changes.
+
 ## STATE 2026-12-12 14:15: verso order changed to "rough, paint, settle, finish" (Gabriel)
 
 Why: on the scrapped x9 plate the skim erased the 0.05 engravings after the paint pause (plate lifted > 0.2 mm, worst at the left end: A1 and B2). The cards are now parted off first so any lift is card-scale, the heavy one-sided cut (face rough) is done before the pause, and everything with a 0.05 tolerance is cut and skimmed after it in one session. Only the QR spans the pause (90 deg V: module width changes by 2 x the lift). This overrides "part-off last" for these OP1 setups only (Gabriel's decision).

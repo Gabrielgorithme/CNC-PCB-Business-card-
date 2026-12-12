@@ -95,3 +95,4 @@ Updated 2026-12-10 to the recto title "HARDWARE" (was MANUFACTURING): aluminium 
 4402.0 mm3, still no interference between any two of the eleven bodies.
 Updated 2026-12-11 to the 0.15 edge breaks (pocket wall top, window edge, spring recess rim and boss): aluminium body
 re-imported the same way, 4397.0 mm3, still no interference between any two of the eleven bodies.
+Updated 2026-12-12 with the vertical 0.15 flat at the top-right pocket corner: 4397.01 mm3, still no interference.

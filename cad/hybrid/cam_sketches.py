@@ -82,6 +82,13 @@ def slots():
         out.append(["spline", sp])
     return out
 
+def corner_facet(r_tool=0.5, c=0.15):
+    """T10 centre line for the vertical edge break at the top-right pocket corner (pocket wall y = W - RIM meets the
+    end face x = L): the 45 deg facet line offset r_tool to the air side, extended into air. Compensation off in the
+    op. The first segment alone covers the whole facet (Fusion ran only the first segment of this chain)."""
+    k = r_tool / math.sqrt(2); cx, cy = L - c + k, W - RIM - k
+    return [["line", P(cx - 1.5, cy - 1.5), P(cx + 0.6, cy + 0.6)], ["line", P(cx + 0.6, cy + 0.6), P(cx + 1.5, cy + 1.5)]]
+
 def ripple_area():
     R = 37.5; y0 = BAND_Y - 1.5; y1 = W + 2
     x0 = SPR[0] + math.sqrt(R * R - (y0 - SPR[1]) ** 2); x1 = SPR[0] + math.sqrt(R * R - (y1 - SPR[1]) ** 2)
@@ -105,6 +112,7 @@ S = {
   "CAM SEAT STEP":    ("PL_GLUE", pocket_region(RJ + SEAT_W, RIM + SEAT_W, W - RIM - SEAT_W, 0.5)),
   "CAM PINS":         ("PL_GLUE", [["circle", P(*A), 1.0]] + blade),
   "CAM PIN TOPS":     ("PL_PIN", [["circle", P(*A), 1.0]] + blade),
+  "CAM CORNER FACET": ("PL_SEAT", corner_facet()),
   "CAM WINDOW":       ("XY", pocket_region(RJ + LEDGE, RIM + RIM_LEDGE, W - RIM - RIM_LEDGE, 1.0)),
 }
 json.dump(S, open(sys.argv[1], "w"), indent=0)
