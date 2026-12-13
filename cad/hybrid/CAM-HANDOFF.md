@@ -6,6 +6,10 @@ Other references:
 - Survey of the first card and the QR decision: `cad/hybrid/CAM.md`.
 - Engraving geometry: `cad/hybrid/cam_engrave.py`.
 
+## DONE 2026-12-13 15:15: OP2 06 glue land rough no longer cuts 1.23 deep in one pass (Gabriel: "way too aggressive")
+
+Cause: 05 does not clear the glue-land area, so the material there is still at the 04 floor (model top -0.07 = WCS -0.22); 06 had top height "from contour +0.11", so its multi-depth (max 0.35) made a single pass and took the whole 1.23 mm at 40 % stepover on 45 % of its moves. Fix (OP2 x10 and OP2 x8): 06 top height = 04 bottom ("from surface top" -0.07), nothing else changed (T40, stepover 1.6, 1500 mm/min, max stepdown 0.35 even): levels -0.527 / -0.835 / -1.143 / -1.45. Check on the post with the stock simulated as 06 cuts: axial depth 0.31 on 99 % of moves, peak 0.41. 06 now 41.8 s per card; OP2 x10 177.3 min, OP2 x8 141.8 min. Both reposted.
+
 ## DONE 2026-12-13 15:00: smoothing on adaptive ops; OP2 x9 -> x8 (no B1, B2)
 
 - Smoothing (fit arcs) turned on for every adaptive op: OP2 03, 05, 07 in OP2 x10 and the copy (OP1 02 already had it). Tested first on temporary copies: OP2 lines 1,046,567 -> 589,717 (56%), depths unchanged, time unchanged (172.1 min). Not applied to the ripples (02: 60% of lines, but arcs in G18/G19 planes and Z within 0.014 mm at 99%, needs a test card) nor to engravings (corners moved up to 0.05 mm). User default not set (screen control declined).
