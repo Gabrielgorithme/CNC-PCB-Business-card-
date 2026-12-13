@@ -6,6 +6,12 @@ Other references:
 - Survey of the first card and the QR decision: `cad/hybrid/CAM.md`.
 - Engraving geometry: `cad/hybrid/cam_engrave.py`.
 
+## DONE 2026-12-13 10:40: OP2 x9 without B1 (Gabriel's naming: B = front row, B1 = front-left = OP2 station F1)
+
+- Setup "OP2 x9 - Recto, no B1 ..." (program 21), posted as `nc/21_hybrid_revA_OP2_x9_noB1.nc`, Fusion estimate 155.4 min. Copy of OP2 x10, ops unnested, component pattern: source = card occurrence `...1:1` (F1) NOT kept, targets `...1:2`-`1:10` = F2-F5 (+57.48 mm per station along model +Y) then B5-B1 (180 deg about model (-1.75, 141.95)), order by operation. 9 tool changes as x10.
+- Gabriel had moved OP2 x10 to the end (its stock now comes from OP1 x10 step 2) and is reworking OP1 x10 (second pattern in step 2, NC programs 14-21): left untouched. So OP2 x9 gets its own stock source, placed just before it: "OP1 step 1 copy" + "OP1 step 2 copy" (one-card OP1, do not post).
+- Check against a fresh post of OP2 x10 (`nc/_check/check_OP2_x10_now.nc`, scratch): the front-left station is the one missing; 216 of 252 blocks identical; 02, 03, 05, 07 (stock-based) re-planned with identical extents and depths (within 0.001); deepest cut -1.850.
+
 ## DONE 2026-12-12 20:50: OP1 09 (VERSO FILLS LEDGE = the QR modules over the pocket, flat 0.15, all 91 curves inside the QR frame) moved from step 2 to step 1, right after 08 QR fills, on the one-card and x10 setups (Gabriel). No other step-2 geometry lies inside the QR frame. Check: 09 cut points identical to before, every other block identical, same tools (step 1 T20/T45/T43, step 2 T40/T20/T43/T31/T45). 1a 7.5, 1b 11.3, 11a 73.8, 11b 104.5 min.
 
 ## DONE 2026-12-12 17:25: OP2 facing 01/21 feed 3000 -> 1500 mm/min, same as OP1 (Gabriel). 56.4 s per card each; OP2 x10 estimate 172.4 min. Full check of all five programs before this: op order, instance counts, depths, extents, rapids all as intended.
