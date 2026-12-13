@@ -6,6 +6,27 @@ Other references:
 - Survey of the first card and the QR decision: `cad/hybrid/CAM.md`.
 - Engraving geometry: `cad/hybrid/cam_engrave.py`.
 
+## DONE 2026-12-13 17:00: OP2 roughing clears less of the window slug (Gabriel: "why waste so much time doing adaptive clearing" in the window)
+- **Cause:** the island in CAM WALL + PINS (05, 07) and CAM SEAT STEP + PINS (06, 08, 13) is the window offset 3.5 mm inward (R43.5, y 8.18 / 45.8), closed at x 82.5.
+  - The D4 with 0.15 radial stock cannot fit the 3.5 mm end strip.
+  - So the geometric-rest D2 op 07 cleared all of it: 1.6 min per card, 87 % of its path inside the window.
+- **Now:** island closed at x **83.4**, so the end strip is 2.6 mm: still cleared, but faster. Band elsewhere unchanged at 3.5 (5.0 mm channel next to the 1.5 mm seat strips: D4 + 2 x 0.15 fits).
+- **The end strip has to stay cleared.** 22 (window through, top "from contour" = glue plane) and 21c follow the window loop. Fusion re-closes the loop through x 86 even when that line is left out of the chain, so with an uncleared end the tool would go into the slug end and ear with about 1.2 mm of stock above its first level.
+- **Tried and reverted:**
+  - Keep-out open to the card end: 07 drops to 0.22 min per card. But 22 then needed "from stock top" (+10.6 min per plate, mostly air passes), and deleting the x 86 window line broke the chains of 04 (x8) and 22.
+  - A 2.6 mm offset everywhere: the D4 + stock no longer fitted the side channels, so 07 got slower.
+- **Re-picked after the sketch edits:**
+  - 04 island (x10 and x8): CAM WALL + PINS keep-out, 7 curves. 04 had re-chained onto CAM BLANK (x10) or an open chamfer-window chain (x8; 188 min). Now 0.11 min per card as before.
+  - 22 chain: re-seeded on the CAM WINDOW (glue plane) bottom line. Same loop, levels and side as before; only the entry point moved, onto the arc inside the cleared band.
+  - 21c: no longer includes the x 86 end line (in air or ear); the rest is identical.
+- **08:** top back to "from contour" +0.11. Gabriel's sim shows it barely takes material. My load-check prototype disagreed, but its stock model is not trusted (see FusionSkills/CAM-Load-Check/BRIEF.md).
+- **Result** (feed-based estimate from the posted files):
+  - x10: 183.4 -> 179.2 min (Fusion: 173.6);
+  - x8: 147.4 -> 144.1 min.
+  - Changed ops in x10: 02 (time unchanged), 04, 05, 06, 07, 08, 21c, 22. All other ops are byte-identical.
+- **Posted:** nc/2_hybrid_revA_OP2_x10.nc, nc/21_hybrid_revA_OP2_x8_noB1B2.nc.
+- **Open:** a dedicated op for the end strip (D2 slot along x 85 from the stock top, 0.25 steps, before 22), with the keep-out opened to the end. Expected about another 1 min per card. Not done; ask Gabriel.
+
 ## DONE 2026-12-13 15:15: OP2 06 glue land rough no longer cuts 1.23 deep in one pass (Gabriel: "way too aggressive")
 
 Cause: 05 does not clear the glue-land area, so the material there is still at the 04 floor (model top -0.07 = WCS -0.22); 06 had top height "from contour +0.11", so its multi-depth (max 0.35) made a single pass and took the whole 1.23 mm at 40 % stepover on 45 % of its moves. Fix (OP2 x10 and OP2 x8): 06 top height = 04 bottom ("from surface top" -0.07), nothing else changed (T40, stepover 1.6, 1500 mm/min, max stepdown 0.35 even): levels -0.527 / -0.835 / -1.143 / -1.45. Check on the post with the stock simulated as 06 cuts: axial depth 0.31 on 99 % of moves, peak 0.41. 06 now 41.8 s per card; OP2 x10 177.3 min, OP2 x8 141.8 min. Both reposted.
