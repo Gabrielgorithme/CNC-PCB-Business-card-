@@ -6,6 +6,11 @@ Other references:
 - Survey of the first card and the QR decision: `cad/hybrid/CAM.md`.
 - Engraving geometry: `cad/hybrid/cam_engrave.py`.
 
+## DONE 2026-12-13 15:00: smoothing on adaptive ops; OP2 x9 -> x8 (no B1, B2)
+
+- Smoothing (fit arcs) turned on for every adaptive op: OP2 03, 05, 07 in OP2 x10 and the copy (OP1 02 already had it). Tested first on temporary copies: OP2 lines 1,046,567 -> 589,717 (56%), depths unchanged, time unchanged (172.1 min). Not applied to the ripples (02: 60% of lines, but arcs in G18/G19 planes and Z within 0.014 mm at 99%, needs a test card) nor to engravings (corners moved up to 0.05 mm). User default not set (screen control declined).
+- OP2 x9 -> OP2 x8 (Gabriel): B2 (front row, 2nd from left = station F2, occurrence `...1:2`) removed from the component pattern. Stations F3-F5 then B5-B1. Posted `nc/21_hybrid_revA_OP2_x8_noB1B2.nc` (the `_x9_noB1` file is now stale), Fusion estimate 137.6 min, 530k -> about 470k lines. Check: 8 cards, front row starts at machine X 143.1, 192 of 224 blocks identical to OP2 x10, stock-based 02/03/05/07 re-planned; deepest cut -1.850. In this setup 21c sits after 13 (T43 group), as found in the document: 7 tool changes instead of 9.
+
 ## DONE 2026-12-13 10:40: OP2 x9 without B1 (Gabriel's naming: B = front row, B1 = front-left = OP2 station F1)
 
 - Setup "OP2 x9 - Recto, no B1 ..." (program 21), posted as `nc/21_hybrid_revA_OP2_x9_noB1.nc`, Fusion estimate 155.4 min. Copy of OP2 x10, ops unnested, component pattern: source = card occurrence `...1:1` (F1) NOT kept, targets `...1:2`-`1:10` = F2-F5 (+57.48 mm per station along model +Y) then B5-B1 (180 deg about model (-1.75, 141.95)), order by operation. 9 tool changes as x10.
